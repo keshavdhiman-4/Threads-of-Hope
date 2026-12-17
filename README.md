@@ -1,60 +1,69 @@
 # Threads of Hope
 
-Threads of Hope is a web-based platform dedicated to facilitating cloth donations, connecting donors with those in need, and spreading inspiring stories of kindness. The platform makes it easy to donate clothes, track your impact, and earn rewards for contributing to a better society.
+Threads of Hope is a web-based cloth donation platform that connects donors with partner NGOs, tracks donations and rewards, and lets donors share inspiring feedback stories.
+
+**Live Demo:** [https://threads-of-hope-jet.vercel.app/](https://threads-of-hope-jet.vercel.app/)
 
 ## Features
 
-- **User Registration & Login:** Securely register and log in to manage your donations.
-- **Inspiring Stories:** Browse heartwarming stories about the impact of cloth donations.
-- **Donation Form:** Donate clothes easily by specifying the type, quantity, and pick-up address.
-- **Rewards System:** Earn one reward for every two donations.
-- **Real-Time Dashboard:** Track your donations and rewards.
-- **Payment Gateway Integration:** Pay a nominal delivery fee of ₹50 for pick-up services.
+- **User Registration & Login:** Password-hashed authentication (`bcryptjs`) with persistent MongoDB-backed sessions (`express-session` + `connect-mongo`).
+- **Real-Time Donor Dashboard:** View total donations, rewards earned, recent donation history, and submit or update your personal feedback story.
+- **Donation Scheduling:** Submit cloth type (`Men`, `Women`, `Kids`, `Others`), quantity, and pick-up address with a ₹50 delivery fee notice.
+- **Rewards System:** Automatically awards 1 reward for every 2 completed donations.
+- **Informational Pages:** Dedicated pages for Inspiring Stories, Our Mission, How We Work, How to Donate, Events, Our Impact, Partner NGOs, and Contact Us.
 
 ## Technologies Used
 
-### Frontend:
-- **HTML5, CSS3, JavaScript**
-- **Bootstrap** for responsive layouts
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript, EJS templates, Font Awesome
+- **Backend:** Node.js, Express.js
+- **Database & Sessions:** MongoDB, Mongoose, `connect-mongo`, `express-session`
+- **Security:** `bcryptjs` password hashing
+- **Deployment:** Vercel (Express Serverless) + MongoDB Atlas
 
-### Backend:
-- **Node.js** and **Express.js** for RESTful API development
+## Project Structure
 
-### Database:
-- **MongoDB** for secure and scalable data storage
+```text
+Threads-of-Hope/
+├── index.js          # Express app, routes, auth/session & MongoDB connection
+├── init.js           # Optional seed script for sample users
+├── models/
+│   └── chat.js       # Mongoose User and DonationHistory schemas
+├── public/           # Static HTML pages, CSS, client JS, and media assets
+├── views/            # EJS templates (login, register, dashboard, donate)
+└── package.json
+```
 
-## How It Works
-
-1. **Sign Up/Login:** Create an account to access the platform.
-2. **Donate Clothes:** Fill out the "Donate Now" form with details like type of cloth, quantity, and pick-up address. Complete the payment of ₹50 for the pick-up service.
-3. **Track Donations:** View your donations and rewards on the dashboard.
-4. **Get Inspired:** Read uplifting stories about the impact of your donations.
-
-## Installation
-
-To set up the project locally:
+## Local Setup
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/your-username/threads-of-hope.git
+   git clone https://github.com/keshavdhiman-4/Threads-of-Hope.git
+   cd Threads-of-Hope
    ```
-2. Navigate to the project directory:
-   ```bash
-   cd threads-of-hope
-   ```
-3. Install dependencies:
+2. Install dependencies:
    ```bash
    npm install
    ```
-4. Start the development server:
+3. Ensure MongoDB is running locally (`mongodb://127.0.0.1:27017/toh`), or set `MONGODB_URI` / `MONGO_URL` in your environment.
+4. *(Optional)* Seed sample users into the local database:
+   ```bash
+   node init.js
+   ```
+5. Start the server:
    ```bash
    npm start
    ```
-5. Open your browser and navigate to `http://localhost:3000`.
+6. Open `http://localhost:8080` in your browser.
+
+## Environment Variables (Production / Vercel)
+
+Set the following environment variables in your Vercel project when deploying:
+
+- `MONGODB_URI` (or `MONGO_URL`): MongoDB Atlas connection string
+- `SESSION_SECRET`: Secret key used to sign session cookies
+- `PORT`: *(Optional locally)* Server port (defaults to `8080`)
 
 ## Contribution Guidelines
-
-We welcome contributions to make Threads of Hope even better! To contribute:
 
 1. Fork the repository.
 2. Create a feature branch:
@@ -70,11 +79,6 @@ We welcome contributions to make Threads of Hope even better! To contribute:
    git push origin feature-name
    ```
 5. Open a pull request.
-
-## Acknowledgments
-
-- Inspired by the idea of giving back to society.
-- Special thanks to the contributors and donors who make this platform possible.
 
 ---
 
