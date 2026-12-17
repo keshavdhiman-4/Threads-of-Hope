@@ -29,7 +29,7 @@ async function connectDB() {
 
     if (!cachedConnectionPromise) {
         cachedConnectionPromise = mongoose
-            .connect(MONGO_URL, { serverSelectionTimeoutMS: 5000 })
+            .connect(MONGO_URL, { serverSelectionTimeoutMS: 10000 })
             .then((conn) => {
                 console.log("Connection successful");
                 return conn;
@@ -67,8 +67,9 @@ const sessionOptions = {
 
 if (HAS_MONGO_CONFIG) {
     sessionOptions.store = MongoStore.create({
-        clientPromise: connectDB().then((m) => m.connection.getClient()),
+        mongoUrl: MONGO_URL,
         ttl: 7 * 24 * 60 * 60,
+        mongoOptions: { serverSelectionTimeoutMS: 10000 },
     });
 }
 
