@@ -27,30 +27,26 @@ body {
 
 nav {
     display: flex;
-    justify-content: space-around;
+    justify-content: space-between;
     align-items: center;
-    padding: 10px;
+    padding: 10px 30px;
+    box-sizing: border-box;
     background-color: white;
     position: fixed;
-    height: 60px;
+    top: 0;
+    left: 0;
+    height: 70px;
     width: 100%;
     z-index: 10000;
     border-bottom: 2px solid #15616D;
-}
-
-
-/* Navbar styles */
-nav {
-    overflow: hidden;
-    padding: 10px;
+    overflow: visible;
 }
 
 .navbar {
-    margin-top: 10px;
     display: flex;
-    justify-content: right;
-    align-self: center;
-    padding-left: 30%;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
 }
 
 nav a {
@@ -89,7 +85,6 @@ nav a:hover {
 }
 
 .hero {
-    background-image: url('https://example.com/hero-image.jpg');
     background-size: cover;
     background-position: center;
     color: #78290F;
@@ -384,12 +379,13 @@ label {
 }
 
 .container-login button {
-    width: 20%;
-    padding: 10px;
+    display: block;
+    min-width: 130px;
+    padding: 10px 20px;
     background-color: #15616D;
     color: white;
     border: none;
-    margin-left: 160px;
+    margin: 0 auto;
     border-radius: 10px;
     font-size: 16px;
     cursor: pointer;
@@ -499,23 +495,26 @@ body {
 }
 
 .heyy {
-    transform: translateY(0.4rem);
+    display: flex;
+    align-items: center;
 }
 
 .dropdown {
-    margin-top: 10px;
     position: relative;
-    display: block;
+    display: flex;
+    align-items: center;
 }
 
 .dropdown-content {
     border-radius: 10px;
     display: none;
-    position: fixed;
+    position: absolute;
+    top: 100%;
+    left: 0;
     background-color: #f9f9f9;
     min-width: 160px;
     box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
-    z-index: 800;
+    z-index: 10001;
 }
 
 .dropdown-content a {
@@ -1121,12 +1120,13 @@ cite {
 }
 
 .btn-submit {
-    width: 20%;
-    padding: 10px;
+    display: block;
+    min-width: 150px;
+    padding: 10px 24px;
     background-color: #15616D;
     color: white;
     border: none;
-    margin-left: 220px;
+    margin: 0 auto;
     border-radius: 10px;
     font-size: 16px;
     cursor: pointer;
@@ -1299,4 +1299,31 @@ cite {
     margin: 10px 0 0;
     font-size: 16px;
     color: #555;
+}
+
+.donation-history {
+    max-width: 700px;
+    margin: 2em auto;
+    text-align: center;
+}
+
+.donation-history table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.donation-history th,
+.donation-history td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e5e5;
+    text-align: left;
+}
+
+.donation-history th {
+    background-color: #15616D;
+    color: #ffffff;
 }

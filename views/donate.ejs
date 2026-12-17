@@ -3,10 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Donate Now</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="/TH-removebg.png">
+    <title>Donate Now - Threads of Hope</title>
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+    <header>
+        <nav>
+            <div class="header">
+                <a href="/index.html">
+                    <img src="/TH-removebg.png" alt="TH" class="logo">
+                    <h2>Threads of Hope</h2>
+                </a>
+            </div>
+            <div class="navbar">
+                <a href="/index.html">Home</a>
+                <a href="/dashboard">Dashboard</a>
+                <div class="heyy">
+                    <a href="/logout">
+                        <button class="hey">Logout</button>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
     <div class="donate-container">
         <h2>Donate Now</h2>
         <form action="/donate" method="POST" class="donate-form">
@@ -22,7 +42,7 @@
             <input type="number" name="numberOfClothes" id="numberOfClothes" min="1" required>
 
             <label for="pickUpAddress">Pick-Up Address:</label>
-            <textarea name="pickUpAddress" id="pickUpAddress" rows="4" required></textarea>
+            <textarea name="pickUpAddress" id="pickUpAddress" rows="4" required><%= (user && user.Location) ? user.Location.trim() : "" %></textarea>
 
             <div class="payment-info">
                 <p>Delivery Fee: ₹50</p>
