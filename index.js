@@ -9,11 +9,11 @@ const User = require("./models/chat.js");
 
 const PORT = process.env.PORT || 8080;
 const MONGO_URL = process.env.MONGO_URL || process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/toh";
-const HAS_MONGO_CONFIG = !process.env.VERCEL || Boolean(process.env.MONGO_URL || process.env.MONGODB_URI);
 const SALT_ROUNDS = 10;
 const ALLOWED_CLOTH_TYPES = new Set(["Men", "Women", "Kids", "Others"]);
 
 let cachedConnectionPromise = global.__mongooseConnectionPromise || null;
+let sessionMiddleware = null;
 
 /**
  * Reuses a cached Mongoose connection across serverless invocations.
@@ -29,7 +29,7 @@ async function connectDB() {
 
     if (!cachedConnectionPromise) {
         cachedConnectionPromise = mongoose
-            .connect(MONGO_URL, { serverSelectionTimeoutMS: 10000 })
+            .connect(MONGO_URL, { serverSelectionTimeoutMS: 20000 })
             .then((conn) => {
                 console.log("Connection successful");
                 return conn;
@@ -53,28 +53,6 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
-const sessionOptions = {
-    secret: process.env.SESSION_SECRET || "threads-of-hope-session-secret",
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-        httpOnly: true,
-        sameSite: "lax",
-        secure: Boolean(process.env.VERCEL),
-    },
-};
-
-if (HAS_MONGO_CONFIG) {
-    sessionOptions.store = MongoStore.create({
-        mongoUrl: MONGO_URL,
-        ttl: 7 * 24 * 60 * 60,
-        mongoOptions: { serverSelectionTimeoutMS: 10000 },
-    });
-}
-
-app.use(session(sessionOptions));
-
 /**
  * Ensures MongoDB is connected before handling database-backed routes.
  */
@@ -88,6 +66,30 @@ async function ensureDB(req, res, next) {
             .status(503)
             .send("Database connection unavailable. Please configure MONGO_URL / MONGODB_URI.");
     }
+}
+
+/**
+ * Lazily initializes express-session backed by the active MongoDB client.
+ */
+function useSession(req, res, next) {
+    if (!sessionMiddleware) {
+        sessionMiddleware = session({
+            secret: process.env.SESSION_SECRET || "threads-of-hope-session-secret",
+            resave: false,
+            saveUninitialized: false,
+            store: MongoStore.create({
+                client: mongoose.connection.getClient(),
+                ttl: 7 * 24 * 60 * 60,
+            }),
+            cookie: {
+                maxAge: 7 * 24 * 60 * 60 * 1000,
+                httpOnly: true,
+                sameSite: "lax",
+                secure: Boolean(process.env.VERCEL),
+            },
+        });
+    }
+    return sessionMiddleware(req, res, next);
 }
 
 /**
@@ -118,7 +120,7 @@ function sendAlertRedirect(res, statusCode, message, targetPath) {
  * Middleware that ensures a user session is active.
  */
 function requireAuth(req, res, next) {
-    if (!req.session.user) {
+    if (!req.session || !req.session.user) {
         return res.redirect("/login");
     }
     return next();
@@ -144,14 +146,14 @@ async function verifyAndUpgradePassword(user, plaintextPassword) {
 }
 
 // Route for Login
-app.get("/login", (req, res) => {
+app.get("/login", ensureDB, useSession, (req, res) => {
     if (req.session && req.session.user) {
         return res.redirect("/dashboard");
     }
     res.render("login.ejs");
 });
 
-app.post("/login", ensureDB, async (req, res) => {
+app.post("/login", ensureDB, useSession, async (req, res) => {
     const username = (req.body.username || "").trim();
     const password = req.body.password || "";
 
@@ -180,14 +182,14 @@ app.post("/login", ensureDB, async (req, res) => {
 });
 
 // Registration routes
-app.get("/register", (req, res) => {
+app.get("/register", ensureDB, useSession, (req, res) => {
     if (req.session && req.session.user) {
         return res.redirect("/dashboard");
     }
     res.render("register.ejs");
 });
 
-app.post("/register", ensureDB, async (req, res) => {
+app.post("/register", ensureDB, useSession, async (req, res) => {
     const username = (req.body.username || "").trim();
     const password = req.body.password || "";
     const firstName = (req.body.firstName || "").trim();
@@ -227,7 +229,7 @@ app.post("/register", ensureDB, async (req, res) => {
 });
 
 // Dashboard route
-app.get("/dashboard", ensureDB, requireAuth, async (req, res) => {
+app.get("/dashboard", ensureDB, useSession, requireAuth, async (req, res) => {
     try {
         const user = await User.findById(req.session.user._id);
         if (!user) {
@@ -251,7 +253,7 @@ app.get("/dashboard", ensureDB, requireAuth, async (req, res) => {
 });
 
 // Update Story Route
-app.post("/dashboard/story", ensureDB, requireAuth, async (req, res) => {
+app.post("/dashboard/story", ensureDB, useSession, requireAuth, async (req, res) => {
     const story = (req.body.story || "").trim();
 
     if (!story) {
@@ -279,11 +281,11 @@ app.post("/dashboard/story", ensureDB, requireAuth, async (req, res) => {
 });
 
 // Donate Now Routes
-app.get("/donate", requireAuth, (req, res) => {
+app.get("/donate", ensureDB, useSession, requireAuth, (req, res) => {
     res.render("donate.ejs", { user: req.session.user });
 });
 
-app.post("/donate", ensureDB, requireAuth, async (req, res) => {
+app.post("/donate", ensureDB, useSession, requireAuth, async (req, res) => {
     const clothType = (req.body.clothType || "").trim();
     const numberOfClothes = Number.parseInt(req.body.numberOfClothes, 10);
     const pickUpAddress = (req.body.pickUpAddress || "").trim();
@@ -328,7 +330,7 @@ app.post("/donate", ensureDB, requireAuth, async (req, res) => {
 });
 
 // Logout route
-app.get("/logout", (req, res) => {
+app.get("/logout", ensureDB, useSession, (req, res) => {
     req.session.destroy((err) => {
         if (err) {
             console.error("Error during logout:", err);
